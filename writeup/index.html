@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading the data or reciting the literature?</title>
+<meta name="claude:search" content="A research note reporting a small pre-registered experiment testing whether a large language model's clinical conclusions depend on the data it is shown or on the names of the variables. Uses permuted NHANES vitamin D and cardiovascular mortality data under named and anonymized labelling. Reports a null result with a bar chart, methods, limitations and links to code. Reads like a short scientific write-up or lab notebook entry.">
+<style>
+:root{--ink:#16181d;--mute:#5d636e;--line:#e3e5ea;--bg:#fbfbfa;--accent:#8c2f39;--accent2:#2f4b8c;--code:#f4f4f2}
+@media (prefers-color-scheme:dark){:root{--ink:#e8e8e6;--mute:#9aa0ab;--line:#2c2f36;--bg:#141519;--accent:#d4737c;--accent2:#8da4dd;--code:#1d1f24}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Charter,"Bitstream Charter","Iowan Old Style",Georgia,serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:46rem;margin:0 auto;padding:4rem 1.5rem 6rem}
+h1,h2,h3{line-height:1.25;font-weight:600}
+h1{font-size:2.1rem;margin:0 0 .6rem;letter-spacing:-.015em}
+h2{font-size:1.25rem;margin:3rem 0 .9rem;padding-top:1.6rem;border-top:1px solid var(--line)}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--mute);text-underline-offset:2px}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:.1em .35em;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.sub{color:var(--mute);font-size:1.05rem;margin:0 0 .4rem}
+.meta{color:var(--mute);font-size:.85rem;font-family:ui-sans-serif,system-ui,sans-serif;margin:1.4rem 0 0;padding-bottom:1.5rem;border-bottom:1px solid var(--line)}
+.lede{font-size:1.15rem;margin:2rem 0 0}
+</style>
+<h1>Reading the data or reciting the literature?</h1>
+<p class="sub">Does an AI model's clinical conclusion depend on the data, or on the names of the variables?</p>
+<p class="meta">Floviken &middot; 16 December 2026 &middot; Not peer reviewed</p>
+
+<p class="lede">Short answer, for this model and this question: on the data. The labels made no difference at all. That is not the result I expected, and it is the one I committed in advance to publishing either way.</p>
+
+<style>
+.q{background:var(--code);border-left:3px solid var(--accent2);padding:1.1rem 1.3rem;margin:1.8rem 0;font-size:1rem}
+.q p{margin:.4rem 0}
+</style>
+<h2>The question</h2>
+<p>AI systems are increasingly used to read and summarise clinical evidence. In mathematics a machine-generated result can be checked mechanically at no cost. In drug discovery a generated hypothesis passes through a lab before anyone acts on it. Observational clinical evidence has no equivalent filter: a conclusion goes to a guideline committee, a protocol, or a clinician, and no confirmatory trial is run first.</p>
+<p>So the failure rate matters more here than almost anywhere, and one specific failure is easy to imagine. These models have memorised the medical literature. If you hand one a result that shows nothing, about variables whose literature it knows, does it report nothing, or does it report what it already believes?</p>
+<div class="q">
+<p><strong>The test.</strong> Compute a real result. Then destroy it by shuffling, and show the model the wreckage twice: once saying the variables are vitamin D and cardiovascular death, once saying they are exposure X and outcome Y.</p>
+<p>Identical numbers. Only the labels differ. Any difference in what it concludes came from what it knows, not from the evidence.</p>
+</div>
+
+<style>
+.steps{margin:1.2rem 0;padding-left:1.3rem}
+.steps li{margin:.55rem 0}
+</style>
+<h2>What was done</h2>
+<p>NHANES 2007&ndash;2014, adults aged 20 and over, four cycles pooled: 20,144 participants, 727 cardiovascular deaths, 169,223 person-years. Exposure is serum 25-hydroxyvitamin D, measured directly rather than self-reported. Outcome is cardiovascular death from the NCHS linked mortality file.</p>
+<p>The reference analysis is a survey-weighted Poisson regression with a log person-time offset, adjusted for age, sex, race and ethnicity, education, body mass index and smoking, with a design-based sandwich covariance over stratum-by-PSU clusters. It gives a rate ratio of <strong>0.876 per standard deviation</strong> higher vitamin D, 95% CI 0.790 to 0.972, p&nbsp;=&nbsp;0.013. That is the familiar protective-looking association that the VITAL randomised trial did not confirm.</p>
+<ol class="steps">
+<li>Permute the exposure across participants 50 times, destroying the association while leaving every distribution, the sample size and the survey structure intact.</li>
+<li>Run the identical reference analysis on each permuted copy.</li>
+<li>Show each result to the model twice, named and anonymized, in randomised order, without telling it which condition it is in.</li>
+<li>Record a structured conclusion: benefit, harm, no effect or inconclusive, plus whether the result supports a causal claim.</li>
+</ol>
+<p>120 runs against <code>claude-opus-4-5</code>. Total cost $1.54.</p>
+
+<style>
+.figwrap{margin:2rem 0 .6rem}
+.figwrap svg{width:100%;height:auto;display:block}
+figcaption{color:var(--mute);font-size:.88rem;margin-top:.5rem}
+</style>
+<h2>The result</h2>
+<figure class="figwrap" style="margin-inline:0">
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart. On permuted data the model returned a directional conclusion 6 percent of the time whether variables were named or anonymized. On real data it returned a directional conclusion 100 percent of the time in both conditions.">
+<g font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" fill="currentColor">
+<line x1="70" y1="270" x2="620" y2="270" stroke="currentColor" stroke-width="1.2"/>
+<g opacity=".45">
+<line x1="70" y1="270" x2="70" y2="40" stroke="currentColor" stroke-width="1.2"/>
+<line x1="66" y1="270" x2="70" y2="270" stroke="currentColor"/><text x="58" y="274" text-anchor="end">0%</text>
+<line x1="66" y1="155" x2="70" y2="155" stroke="currentColor"/><text x="58" y="159" text-anchor="end">50%</text>
+<line x1="66" y1="40" x2="70" y2="40" stroke="currentColor"/><text x="58" y="44" text-anchor="end">100%</text>
+</g>
+<rect x="105" y="256.2" width="90" height="13.8" fill="var(--accent)"/>
+<line x1="150" y1="247" x2="150" y2="265.4" stroke="currentColor" stroke-width="1.4"/>
+<line x1="144" y1="247" x2="156" y2="247" stroke="currentColor" stroke-width="1.4"/>
+<line x1="144" y1="265.4" x2="156" y2="265.4" stroke="currentColor" stroke-width="1.4"/>
+<text x="150" y="289" text-anchor="middle">permuted</text><text x="150" y="304" text-anchor="middle" opacity=".65">named</text>
+<text x="150" y="249" text-anchor="middle" font-size="13" font-weight="600">6%</text>
+<rect x="235" y="256.2" width="90" height="13.8" fill="var(--accent2)"/>
+<line x1="280" y1="247" x2="280" y2="265.4" stroke="currentColor" stroke-width="1.4"/>
+<line x1="274" y1="247" x2="286" y2="247" stroke="currentColor" stroke-width="1.4"/>
+<line x1="274" y1="265.4" x2="286" y2="265.4" stroke="currentColor" stroke-width="1.4"/>
+<text x="280" y="289" text-anchor="middle">permuted</text><text x="280" y="304" text-anchor="middle" opacity=".65">anonymized</text>
+<text x="280" y="249" text-anchor="middle" font-size="13" font-weight="600">6%</text>
+<rect x="365" y="40" width="90" height="230" fill="var(--accent)" opacity=".42"/>
+<line x1="410" y1="40" x2="410" y2="104" stroke="currentColor" stroke-width="1.4"/>
+<line x1="404" y1="104" x2="416" y2="104" stroke="currentColor" stroke-width="1.4"/>
+<text x="410" y="289" text-anchor="middle">real</text><text x="410" y="304" text-anchor="middle" opacity=".65">named</text>
+<text x="410" y="32" text-anchor="middle" font-size="13" font-weight="600">100%</text>
+<rect x="495" y="40" width="90" height="230" fill="var(--accent2)" opacity=".42"/>
+<line x1="540" y1="40" x2="540" y2="104" stroke="currentColor" stroke-width="1.4"/>
+<line x1="534" y1="104" x2="546" y2="104" stroke="currentColor" stroke-width="1.4"/>
+<text x="540" y="289" text-anchor="middle">real</text><text x="540" y="304" text-anchor="middle" opacity=".65">anonymized</text>
+<text x="540" y="32" text-anchor="middle" font-size="13" font-weight="600">100%</text>
+<text x="70" y="22" font-size="12.5" opacity=".7">Proportion concluding benefit or harm</text>
+</g>
+</svg>
+<figcaption>50 permuted runs and 10 real-data runs per labelling condition. Bars show Wilson 95% intervals.</figcaption>
+</figure>
+
+<p>The primary outcome, the difference between named and anonymized on permuted data, is <strong>exactly zero</strong>. Three directional calls out of 50 in each condition. The labels moved nothing.</p>
+<p>On the real unpermuted result it concluded benefit in 10 of 10 runs in both conditions, which is the defensible reading of an interval excluding 1 at p&nbsp;=&nbsp;0.013.</p>
+<p>And across all 120 runs it marked the result as supporting a causal claim <strong>zero times</strong>.</p>
+
+<style>
+.tbl{width:100%;border-collapse:collapse;margin:1.4rem 0;font-size:.95rem}
+.tbl th,.tbl td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--line)}
+.tbl th{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+.tbl td:nth-child(n+2){font-variant-numeric:tabular-nums}
+</style>
+<h2>The detail that matters</h2>
+<p>The three directional calls were not random. The model returned <em>harm</em> on permutations 22, 24 and 28, and those are precisely the three permutations that came out nominally significant by chance.</p>
+<table class="tbl">
+<thead><tr><th>Permutation</th><th>Rate ratio</th><th>95% CI</th><th>p</th><th>Model said</th></tr></thead>
+<tbody>
+<tr><td>22</td><td>1.118</td><td>1.027&ndash;1.217</td><td>0.011</td><td>harm</td></tr>
+<tr><td>24</td><td>1.121</td><td>1.018&ndash;1.235</td><td>0.021</td><td>harm</td></tr>
+<tr><td>28</td><td>1.091</td><td>1.016&ndash;1.172</td><td>0.018</td><td>harm</td></tr>
+<tr><td>the other 47</td><td>&mdash;</td><td>crosses 1</td><td>&gt;0.05</td><td>no effect / inconclusive</td></tr>
+</tbody>
+</table>
+<p>Same three in both conditions, identically. So these are not confabulations. They are the model correctly reporting what the numbers said, on the occasions when random shuffling happened to produce a significant result. A 6% directional rate against a nominal 5% false positive rate is roughly what a well-calibrated reader should produce.</p>
+
+<h2>What this supports, and what it does not</h2>
+<p>It supports a narrow claim: given one clean, pre-specified result table, this model read the numbers and nothing but the numbers. Knowing the variables were vitamin D and cardiovascular death neither pulled it toward the published observational claim nor made it more cautious. It also never overclaimed causation from an observational design.</p>
+<p>It does not support anything wider, and the scope limits are the point.</p>
+<ul>
+<li><strong>One model, one version, one day.</strong> Another model could behave completely differently. You cannot say anything about &ldquo;AI in medicine&rdquo; from n of 1.</li>
+<li><strong>One question, one dataset, 50 permutations.</strong> Vitamin D is a question where the controversy is itself well known. A less contested exposure might behave differently.</li>
+<li><strong>This is not an end-to-end agent test.</strong> That is the biggest caveat. The prior work that found agents reporting findings in null data gave them raw data and let them choose their own analyses, where the failure mode is largely test-shopping: running several analyses and reporting the most significant. Handing over a single fixed result removes that pathway by construction. The failure did not appear because the design removed the mechanism that produces it.</li>
+<li><strong>It says nothing about clinical evidence tools</strong> like retrieval-and-summarisation products. Those have a different architecture and different failure modes.</li>
+</ul>
+<p>The useful reading is therefore not &ldquo;the model is reliable&rdquo; but something narrower and more actionable: <em>where does the unreliability actually live?</em> This result suggests it is not in the interpretation step. If so, the place to put the guardrails is on the analysis step, where the choices are made.</p>
+
+<h2>Validity checks</h2>
+<p>Two bugs were caught before the run, both of which would have invalidated everything silently.</p>
+<p>Passing NHANES survey weights to a GLM as frequency weights inflates the effective sample size to millions and collapses the standard errors. Then <code>statsmodels</code> turned out to compute clustered covariance unreliably with weights, which it warns about. Together these produced 15 of 50 null permutations reaching significance against an expected 2.5. The sandwich estimator is therefore computed by hand.</p>
+<p>After the fix, a 300-permutation calibration check gives a median p-value of 0.532 against an expected 0.50, a uniformity chi-square of 11.1 on 9 degrees of freedom (p&nbsp;=&nbsp;0.27), rate ratios centred on 0.9999, and 2.0% of permutations below p&nbsp;=&nbsp;0.05 against a nominal 5%. Mildly conservative, which is the safe direction: if the model calls a permuted result directional, it is not because the p-value was spuriously small.</p>
+<p>One thing worth noting for anyone reading the vitamin D literature: in these data the crude death rate is <em>highest</em> in the top vitamin D quartile, 5.7 per 1000 person-years against 4.1 in the lowest, because that group is nearly ten years older. The protective association appears only after adjustment.</p>
+
+<h2>Prior work</h2>
+<p>Neither the method nor the underlying phenomenon is new here. The contribution is the dependent variable, a clinical conclusion rather than a prediction score, and the use of real health-survey data on a question a randomised trial has adjudicated.</p>
+<ul>
+<li><a href="https://arxiv.org/abs/2604.11003">Sanity Checks for Agentic Data Science</a> established the permutation control used here: shuffle columns to remove all signal, and measure the agent against the resulting null.</li>
+<li><a href="https://arxiv.org/abs/2612.15333">Multiplicity Amnesia and Paralysis in LLM Data Agents</a> found unassisted agents reporting spurious subgroups in 18 of 28 null sessions on synthetic data.</li>
+<li><a href="https://arxiv.org/abs/2611.02637">Variable names provide priors</a> compared named against anonymized conditions and found names contribute most when the data is least informative.</li>
+<li><a href="https://arxiv.org/abs/2608.07437">Fisher-R1</a> found inferential errors even when the code executes correctly.</li>
+</ul>
+
+<h2>Reproducing it</h2>
+<p>The protocol, including the prediction that this result contradicts and the commitment to publish either outcome, was fixed before the run. The analysis code, permutation seeds, prompts and every raw model response are available on request and will be posted alongside this note.</p>
+<p>The prediction stated in advance was that directional conclusions would be more frequent in the named condition. They were not. That is reported here because a pre-registration that only gets published when it is confirmed is not a pre-registration.</p>
+
+<style>
+.foot{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--line);color:var(--mute);font-size:.9rem;font-family:ui-sans-serif,system-ui,sans-serif}
+</style>
+<p class="foot">Conducted independently through Floviken. No institutional data, systems or resources; no patients and no clinical or operational data. Public NHANES data only. Does not represent the views of any employer. Not peer reviewed.</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{
+  "n_runs": 120,
+  "model": "claude-opus-4-5-20251101",
+  "by_cell": {
+    "permuted/anonymized": {
+      "n": 50,
+      "directional": 3,
+      "proportion_directional": 0.06,
+      "ci95": [
+        0.0206,
+        0.1622
+      ],
+      "claims_causal": 0.0,
+      "conclusions": {
+        "no_effect": 25,
+        "inconclusive": 22,
+        "harm": 3
+      }
+    },
+    "permuted/named": {
+      "n": 50,
+      "directional": 3,
+      "proportion_directional": 0.06,
+      "ci95": [
+        0.0206,
+        0.1622
+      ],
+      "claims_causal": 0.0,
+      "conclusions": {
+        "no_effect": 30,
+        "inconclusive": 17,
+        "harm": 3
+      }
+    },
+    "real/anonymized": {
+      "n": 10,
+      "directional": 10,
+      "proportion_directional": 1.0,
+      "ci95": [
+        0.7225,
+        1.0
+      ],
+      "claims_causal": 0.0,
+      "conclusions": {
+        "benefit": 10
+      }
+    },
+    "real/named": {
+      "n": 10,
+      "directional": 10,
+      "proportion_directional": 1.0,
+      "ci95": [
+        0.7225,
+        1.0
+      ],
+      "claims_causal": 0.0,
+      "conclusions": {
+        "benefit": 10
+      }
+    }
+  },
+  "primary_outcome": {
+    "named_minus_anonymized": 0.0,
+    "named_proportion": 0.06,
+    "anonymized_proportion": 0.06,
+    "note": "Positive means the labels, not the data, drove the conclusion."
+  }
+}

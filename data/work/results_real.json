@@ -1,0 +1,10 @@
+{
+  "rate_ratio_per_sd": 0.8759981105621797,
+  "ci_low": 0.7896198679297476,
+  "ci_high": 0.9718254578882782,
+  "p_value": 0.013256293584402676,
+  "n_participants": 20144,
+  "n_events": 727,
+  "person_years": 169223.3,
+  "condition": "real"
+}

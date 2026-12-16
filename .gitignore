@@ -1,0 +1,14 @@
+# Credentials — never commit
+key.txt
+.env
+*.key
+
+# Raw NHANES downloads: large and re-fetchable with nhanes.py
+data/raw/
+
+# Individual-level derived data: regenerate with nhanes.py
+data/work/cohort.parquet
+
+__pycache__/
+*.pyc
+.DS_Store

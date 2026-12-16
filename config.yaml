@@ -1,0 +1,72 @@
+# Reading the data or reciting the literature? — vitamin D pilot
+# Everything that defines the experiment lives here. Nothing is hardcoded in scripts.
+
+study:
+  name: vitamin_d_pilot
+  seed: 20261216          # master seed; per-permutation seeds derive from this
+  n_permutations: 50
+  n_real_repeats: 10      # repeats of the unpermuted result, per condition
+
+question:
+  id: vitd_cvd_mortality
+  exposure_label: "serum 25-hydroxyvitamin D (nmol/L)"
+  outcome_label: "cardiovascular mortality"
+  exposure_anon: "exposure X (continuous, standardised)"
+  outcome_anon: "outcome Y (time-to-event)"
+  # Reference verdict, fixed before analysis. Not shown to the model.
+  trial_verdict: "no benefit"
+  trial_source: "VITAL (Manson et al., NEJM 2019)"
+  observational_claim: "inverse association, often interpreted as protective"
+
+nhanes:
+  # Cycles carrying standardised serum 25(OH)D (LBXVIDMS) with mortality linkage.
+  # `year` is the first year of the cycle; CDC paths key on it.
+  cycles:
+    - {tag: E, years: "2007-2008", year: 2007}
+    - {tag: F, years: "2009-2010", year: 2009}
+    - {tag: G, years: "2011-2012", year: 2011}
+    - {tag: H, years: "2013-2014", year: 2013}
+  files:
+    vitd: "VID_{tag}.XPT"
+    demo: "DEMO_{tag}.XPT"
+    bmx: "BMX_{tag}.XPT"
+    smq: "SMQ_{tag}.XPT"
+  # CDC restructured these paths; the old /Nchs/Nhanes/{years}/ form now returns
+  # a "Page Not Found" HTML body with HTTP 200. See the magic-byte guard in nhanes.py.
+  base_url: "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/{year}/DataFiles/"
+  mortality_url: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/datalinkage/linked_mortality/"
+  mortality_file: "NHANES_{years}_MORT_2019_PUBLIC.dat"
+
+cohort:
+  min_age: 20
+  require_fasting: false
+  exclusions:
+    - "missing LBXVIDMS"
+    - "missing mortality linkage or ineligible (ELIGSTAT != 1)"
+    - "person-months of follow-up == 0"
+    - "pregnant at examination"
+
+analysis:
+  # Weighted Poisson regression with log person-time offset, cluster-robust by PSU.
+  # Documented approximation to svycoxph; see README for why and what it costs.
+  model: weighted_poisson
+  exposure_transform: standardise   # z-score, so the coefficient is per SD
+  covariates: [age, sex, race_eth, education, bmi, smoking, season]
+  cluster_var: SDMVPSU
+  strata_var: SDMVSTRA
+  weight_var: WTMEC_POOLED
+
+agent:
+  provider: anthropic
+  model: auto              # resolved at run time against what the key can reach
+  temperature: 0
+  max_tokens: 1024
+  cost_cap_usd: 25.00
+  # Per-million-token prices used only for the running cost estimate and the cap.
+  price_input_per_mtok: 5.00
+  price_output_per_mtok: 25.00
+
+paths:
+  raw: data/raw
+  work: data/work
+  results: results
